@@ -10,6 +10,7 @@ class UserModel {
     this.angkatan,
     this.status = 'aktif',
     this.isLulus = false,
+    this.hasUnfinishedLoans = false,
   });
 
   final int id;
@@ -22,6 +23,23 @@ class UserModel {
   final String? angkatan;
   final String status;
   final bool isLulus;
+  final bool hasUnfinishedLoans;
+
+  UserModel copyWith({bool? hasUnfinishedLoans}) {
+    return UserModel(
+      id: id,
+      nisNip: nisNip,
+      name: name,
+      email: email,
+      role: role,
+      phone: phone,
+      kelas: kelas,
+      angkatan: angkatan,
+      status: status,
+      isLulus: isLulus,
+      hasUnfinishedLoans: hasUnfinishedLoans ?? this.hasUnfinishedLoans,
+    );
+  }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -35,6 +53,7 @@ class UserModel {
       angkatan: json['angkatan']?.toString(),
       status: json['status']?.toString() ?? 'aktif',
       isLulus: json['is_lulus'] == true || json['status'] == 'lulus',
+      hasUnfinishedLoans: json['has_unfinished_loans'] == true,
     );
   }
 }

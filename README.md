@@ -13,7 +13,7 @@ A Flutter Android application for students (`murid`) to browse the Perpus Dupat 
 - **Student Authentication** — Login (NISN or email) and self-registration powered by Laravel Sanctum tokens stored securely with `flutter_secure_storage`.
 - **Dashboard** — Summary counts for active loans, pending counter pickup, completed loans, total visits, recent receipts, and recommended books.
 - **Book Catalog & Detail** — Search by title/author/ISBN/rack, filter by category or availability, view full details (cover, publisher, pages, rack location, synopsis, stock).
-- **Local Borrow Cart & Checkout** — Persisted on device via `shared_preferences` (max 5 unique titles per request) and submitted in a single checkout API call.
+- **Local Borrow Cart & Checkout** — Persisted on device via `shared_preferences` (max 2 unique titles per request) and submitted in a single checkout API call.
 - **Loan Receipts** — Track receipt status (`Menunggu`, `Dipinjam`, `Dikembalikan`, `Ditolak/Batal`), cancel pending requests, and request one-time extensions before the due date.
 - **Visit History** — View personal library visit logs.
 - **Configurable API Server URL** — Set via `--dart-define=API_URL=...` at build/run time, or override at runtime from the Login or Profile screen for LAN testing.

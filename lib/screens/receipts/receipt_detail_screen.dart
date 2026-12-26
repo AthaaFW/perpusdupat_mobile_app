@@ -116,6 +116,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
     try {
       final res = await auth.api.post(path);
       final data = res['data'];
+      await auth.refreshProfile();
       if (!mounted) return;
       if (data is Map<String, dynamic>) {
         setState(() => _receipt = LoanReceiptModel.fromJson(data));

@@ -168,6 +168,12 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setHasUnfinishedLoans(bool value) {
+    if (_user == null || _user!.hasUnfinishedLoans == value) return;
+    _user = _user!.copyWith(hasUnfinishedLoans: value);
+    notifyListeners();
+  }
+
   void clearError() {
     if (_error != null) {
       _error = null;

@@ -266,21 +266,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           )
                         : RefreshIndicator(
                             onRefresh: () => _fetchBooks(reset: true),
-                            child: ListView.separated(
+                            child: GridView.builder(
                               controller: _scrollCtrl,
                               padding:
                                   const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.62,
+                              ),
                               itemCount:
                                   _books.length + (_loadingMore ? 1 : 0),
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 10),
                               itemBuilder: (context, index) {
                                 if (index >= _books.length) {
-                                  return const Padding(
-                                    padding: EdgeInsets.all(16),
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
                                   );
                                 }
                                 final book = _books[index];
@@ -294,108 +296,113 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                             BookDetailScreen(book: book),
                                       ),
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          BookCover(coverUrl: book.coverUrl),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  book.title,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 15,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              BookCover(
+                                                coverUrl: book.coverUrl,
+                                                width: double.infinity,
+                                                height: double.infinity,
+                                                borderRadius: 0,
+                                              ),
+                                              if (inCart)
+                                                Positioned(
+                                                  top: 8,
+                                                  right: 8,
+                                                  child: Container(
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                      color: Colors.white,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    padding:
+                                                        const EdgeInsets.all(2),
+                                                    child: const Icon(
+                                                      Icons
+                                                          .check_circle_rounded,
+                                                      color: AppTheme.primary,
+                                                      size: 20,
+                                                    ),
                                                   ),
                                                 ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  book.author ?? '-',
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 13,
-                                                    color:
-                                                        AppTheme.textSecondary,
+                                            ],
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              if (book.category != null) ...[
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: AppTheme.primarySoft,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6),
+                                                  ),
+                                                  child: Text(
+                                                    book.category!.name,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 10,
+                                                      color: AppTheme.primary,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
                                                   ),
                                                 ),
                                                 const SizedBox(height: 6),
-                                                Row(
-                                                  children: [
-                                                    if (book.category != null)
-                                                      Flexible(
-                                                        child: Container(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                            horizontal: 8,
-                                                            vertical: 2,
-                                                          ),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: AppTheme
-                                                                .primarySoft,
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        8),
-                                                          ),
-                                                          child: Text(
-                                                            book.category!.name,
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style:
-                                                                const TextStyle(
-                                                              fontSize: 11,
-                                                              color: AppTheme
-                                                                  .primary,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    const SizedBox(width: 8),
-                                                    Text(
-                                                      'Stok ${book.availableStock}',
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color: book.isAvailable
-                                                            ? AppTheme.success
-                                                            : AppTheme.danger,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
                                               ],
-                                            ),
-                                          ),
-                                          if (inCart)
-                                            const Padding(
-                                              padding: EdgeInsets.only(left: 4),
-                                              child: Icon(
-                                                Icons.check_circle_rounded,
-                                                color: AppTheme.primary,
-                                                size: 20,
+                                              Text(
+                                                book.title,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13,
+                                                  height: 1.25,
+                                                ),
                                               ),
-                                            ),
-                                        ],
-                                      ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                book.author ?? '-',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  color:
+                                                      AppTheme.textSecondary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                'Stok ${book.availableStock}',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: book.isAvailable
+                                                      ? AppTheme.success
+                                                      : AppTheme.danger,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 );

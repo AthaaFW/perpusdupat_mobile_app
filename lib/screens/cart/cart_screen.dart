@@ -48,6 +48,7 @@ class _CartScreenState extends State<CartScreen> {
           : null;
 
       await cart.clear();
+      auth.setHasUnfinishedLoans(true);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -122,7 +123,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Tambahkan hingga 5 judul buku dari katalog untuk diajukan sekaligus.',
+                      'Tambahkan hingga ${AppConfig.maxCartItems} judul buku dari katalog untuk diajukan sekaligus.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppTheme.textSecondary),
                     ),

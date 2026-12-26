@@ -8,7 +8,7 @@ class AppConfig {
     defaultValue: 'http://10.0.2.2:8000',
   );
 
-  static const int maxCartItems = 5;
+  static const int maxCartItems = 2;
 
   static const String prefApiUrlKey = 'api_base_url';
   static const String prefCartKey = 'borrow_cart_books';

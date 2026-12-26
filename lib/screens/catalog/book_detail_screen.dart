@@ -8,17 +8,35 @@ import '../../providers/cart_provider.dart';
 import '../../widgets/book_cover.dart';
 import '../cart/cart_screen.dart';
 
-class BookDetailScreen extends StatelessWidget {
+class BookDetailScreen extends StatefulWidget {
   const BookDetailScreen({super.key, required this.book});
 
   final BookModel book;
 
   @override
+  State<BookDetailScreen> createState() => _BookDetailScreenState();
+}
+
+class _BookDetailScreenState extends State<BookDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<AuthProvider>().refreshProfile();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final book = widget.book;
     final cart = context.watch<CartProvider>();
     final user = context.watch<AuthProvider>().user;
     final inCart = cart.contains(book.id);
     final isAlumni = user?.isLulus == true;
+    final hasUnfinishedLoans = user?.hasUnfinishedLoans == true;
+    final blockedByActiveLoan = !isAlumni && hasUnfinishedLoans && !inCart;
 
     return Scaffold(
       appBar: AppBar(
@@ -189,43 +207,60 @@ class BookDetailScreen extends StatelessWidget {
             color: Colors.white,
             border: Border(top: BorderSide(color: AppTheme.border)),
           ),
-          child: FilledButton.icon(
-            onPressed: isAlumni
-                ? null
-                : inCart
-                    ? () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const CartScreen(),
-                          ),
-                        )
-                    : !book.isAvailable
-                        ? null
-                        : () async {
-                            final err = await cart.add(book);
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  err ??
-                                      "'${book.title}' ditambahkan ke keranjang.",
-                                ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (blockedByActiveLoan) ...[
+                const Text(
+                  'Tidak dapat meminjam karena masih ada pinjaman yang berjalan.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.danger,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+              FilledButton.icon(
+                onPressed: isAlumni || blockedByActiveLoan
+                    ? null
+                    : inCart
+                        ? () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const CartScreen(),
                               ),
-                            );
-                          },
-            icon: Icon(
-              inCart
-                  ? Icons.shopping_bag_rounded
-                  : Icons.add_shopping_cart_rounded,
-            ),
-            label: Text(
-              isAlumni
-                  ? 'Alumni Tidak Dapat Meminjam'
-                  : inCart
-                      ? 'Lihat Keranjang'
-                      : !book.isAvailable
-                          ? 'Stok Kosong'
-                          : 'Tambah ke Keranjang',
-            ),
+                            )
+                        : !book.isAvailable
+                            ? null
+                            : () async {
+                                final err = await cart.add(book);
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      err ??
+                                          "'${book.title}' ditambahkan ke keranjang.",
+                                    ),
+                                  ),
+                                );
+                              },
+                icon: Icon(
+                  inCart
+                      ? Icons.shopping_bag_rounded
+                      : Icons.add_shopping_cart_rounded,
+                ),
+                label: Text(
+                  isAlumni
+                      ? 'Alumni Tidak Dapat Meminjam'
+                      : inCart
+                          ? 'Lihat Keranjang'
+                          : !book.isAvailable
+                              ? 'Stok Kosong'
+                              : 'Tambah ke Keranjang',
+                ),
+              ),
+            ],
           ),
         ),
       ),

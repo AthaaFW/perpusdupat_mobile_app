@@ -42,8 +42,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     try {
       final res = await auth.api.get('/dashboard');
       if (!mounted) return;
+      final data = DashboardData.fromJson(res);
+      auth.setHasUnfinishedLoans(data.stats.hasUnfinishedLoans);
       setState(() {
-        _data = DashboardData.fromJson(res);
+        _data = data;
       });
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
